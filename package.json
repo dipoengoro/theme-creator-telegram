@@ -1,0 +1,41 @@
+{
+    "name": "teletheme-studio",
+    "version": "1.0.0",
+    "license": "MIT",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev:vite": "vp dev",
+        "build": "vp build",
+        "test": "vp test run",
+        "types:check": "svelte-check --tsconfig ./tsconfig.json",
+        "check": "vp check",
+        "check:fix": "vp check --fix"
+    },
+    "dependencies": {
+        "@inertiajs/svelte": "^2.3.29",
+        "@inertiajs/vite": "^3.8.0",
+        "@material/material-color-utilities": "^0.4.0",
+        "@sveltejs/vite-plugin-svelte": "^5.1.1",
+        "@tailwindcss/vite": "^4.3.3",
+        "fflate": "^0.8.2",
+        "lucide-svelte": "^1.0.1",
+        "svelte": "^5.60.2",
+        "tailwindcss": "^4.3.3",
+        "typescript": "^5.9.3",
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    },
+    "devDependencies": {
+        "@tsconfig/svelte": "^5.0.9",
+        "@types/node": "^22.13.5",
+        "laravel-vite-plugin": "^3.2.0",
+        "svelte-check": "^4.8.0",
+        "vite-plus": "1.8.0"
+    },
+    "overrides": {
+        "vite": "npm:@voidzero-dev/vite-plus-core@8.3.8001"
+    },
+    "engines": {
+        "node": "^22.18.0 || ^24.11.0 || >=26.0.0"
+    }
+}

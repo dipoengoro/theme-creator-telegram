@@ -1,0 +1,29 @@
+package tests
+
+import (
+	"testing"
+
+	"go.laravel.com/laraveltest"
+
+	"app/bootstrap"
+)
+
+func New(t testing.TB, with ...laraveltest.Option) *laraveltest.Client {
+	with = append([]laraveltest.Option{
+		laraveltest.Env(map[string]string{
+			"APP_ENV":              "testing",
+			"APP_DEBUG":            "true",
+			"APP_KEY":              "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
+			"BROADCAST_CONNECTION": "discard",
+			"CACHE_STORE":          "memory",
+			"INERTIA_SSR":          "false",
+			"MAIL_MAILER":          "log",
+			"OTEL_SDK_DISABLED":    "true",
+			"QUEUE_CONNECTION":     "sync",
+			"SESSION_DRIVER":       "memory",
+			"SMS_SENDER":           "log",
+		}),
+	}, with...)
+
+	return laraveltest.New(t, bootstrap.Options(), with...)
+}

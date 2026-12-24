@@ -1,0 +1,8 @@
+node_modules
+public/build
+public/hot
+storage
+deploy
+.env
+.git
+*.log

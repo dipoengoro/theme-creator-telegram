@@ -1,0 +1,12 @@
+.env
+deploy/*.env
+node_modules/
+public/build/
+public/hot
+storage/
+/dist/
+/src/
+/theme-creator
+/app
+*.log
+*.tgz

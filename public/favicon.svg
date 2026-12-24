@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TeleTheme Studio">
+  <defs>
+    <linearGradient id="tt-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E84C88" />
+      <stop offset="100%" stop-color="#7D59C9" />
+    </linearGradient>
+    <linearGradient id="tt-plane" x1="14" y1="16" x2="50" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#F7E8FF" />
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="60" height="60" rx="16" fill="url(#tt-bg)" />
+  <path d="M49.5 16.2c.6-.2 1.2.3 1 1L44 45.2c-.2.8-1 1.1-1.7.6l-9.6-7.1-4.8 4.6c-.5.5-1.4.2-1.5-.5l-.8-8.2 18.8-17-22.9 14.5-7.6-2.5c-.8-.3-.8-1.4 0-1.7l35.6-11.7Z" fill="url(#tt-plane)" />
+  <circle cx="17" cy="48" r="5" fill="#FFD98A" />
+  <circle cx="29" cy="51" r="4.5" fill="#8FD9B0" />
+  <circle cx="48" cy="50" r="3.8" fill="#FFA9CD" />
+</svg>
