@@ -1,6 +1,7 @@
 <script lang="ts">
     import { untrack } from 'svelte';
     import { CheckCircle2, ImagePlus, Info, Moon, Palette, Save, SlidersHorizontal, Sun, Trash2 } from 'lucide-svelte';
+    import { i18n, t, type TranslationKey } from '../i18n/index.svelte';
     import AuditPanel from '../components/AuditPanel.svelte';
     import DynamicColorPicker from '../components/DynamicColorPicker.svelte';
     import HeaderBar from '../components/HeaderBar.svelte';
@@ -297,6 +298,12 @@
     const desktopAudit = $derived(checkDesktopTheme(desktopBuild.keysMap, mode, [], [], schema));
 
     $effect(() => {
+        if (typeof document !== 'undefined') {
+            document.documentElement.lang = i18n.locale;
+        }
+    });
+
+    $effect(() => {
         if (uiTheme === 'system') document.documentElement.removeAttribute('data-ui-theme');
         else document.documentElement.setAttribute('data-ui-theme', uiTheme);
     });
@@ -305,7 +312,7 @@
         if (initialDraft.fromSharedUrl && typeof window !== 'undefined') {
             const cleanUrl = `${window.location.pathname}${window.location.hash}`;
             window.history.replaceState({}, '', cleanUrl);
-            showToast(`Tema "${initialDraft.name}" dimuat dari tautan berbagi.`);
+            showToast(t('toast.sharedLoaded', { name: initialDraft.name }));
         }
     });
 
@@ -381,23 +388,35 @@
         setTimeout(() => URL.revokeObjectURL(url), 1500);
     }
 
+    function presetDescription(p: ThemePreset): string {
+        if (p.builtin) {
+            const key = `presetDesc.${p.id}` as TranslationKey;
+            const translated = t(key);
+            if (translated !== key) return translated;
+        }
+        return p.description;
+    }
+
     async function handleSyncSchema() {
         syncingSchema = true;
         try {
             const res = await fetch(`${basePath}/api/schema/sync`, { method: 'POST' });
             const data = await res.json();
             if (!res.ok) {
-                showToast(data?.error || `Sinkronisasi gagal (HTTP ${res.status}).`, 'info');
+                showToast(data?.error || t('toast.schemaSyncFailed'), 'info');
                 return;
             }
             if (data?.androidKeys && data?.desktopKeys) {
                 schema = data as TelegramSchemaPayload;
                 showToast(
-                    `Skema disinkronkan dari Telegram: Android ${data.meta.androidCount}, Desktop ${data.meta.desktopCount}.`,
+                    t('toast.schemaSynced', {
+                        android: data.meta.androidCount,
+                        desktop: data.meta.desktopCount,
+                    }),
                 );
             }
         } catch {
-            showToast('Gagal menghubungi server untuk sinkronisasi skema.', 'info');
+            showToast(t('toast.schemaSyncNetwork'), 'info');
         } finally {
             syncingSchema = false;
         }
@@ -440,7 +459,7 @@
         androidOverrides = {};
         desktopOverrides = {};
         serverStatus = null;
-        showToast(`Preset "${found.name}" diterapkan.`);
+        showToast(t('toast.presetApplied', { name: found.name }));
     }
 
     function handleModeChange(nextMode: ThemeMode) {
@@ -463,7 +482,7 @@
             palette = { ...fb.palette };
         }
         serverStatus = null;
-        showToast(`Berpindah ke mode ${nextMode === 'dark' ? 'Gelap' : 'Terang'}.`, 'info');
+        showToast(t('toast.modeSwitched', { mode: nextMode === 'dark' ? t('mode.dark') : t('mode.light') }), 'info');
     }
 
     function handleApplyMaterialOption(option: MaterialPaletteOption) {
@@ -474,7 +493,7 @@
         androidOverrides = {};
         desktopOverrides = {};
         serverStatus = null;
-        showToast(`Skema "${option.label}" diterapkan (${option.seedHex}).`);
+        showToast(t('toast.schemeApplied', { label: option.label, hex: option.seedHex }));
     }
 
     function handleChangeMaterialVariant(variant: MaterialSchemeVariant) {
@@ -493,7 +512,7 @@
             desktopOverrides = {};
             serverStatus = null;
             const label = MATERIAL_VARIANT_MAP.get(variant)?.label ?? variant;
-            showToast(`Gaya skema diubah ke ${label}.`, 'info');
+            showToast(t('toast.variantChanged', { label }), 'info');
         }
     }
 
@@ -512,10 +531,7 @@
             androidOverrides = {};
             desktopOverrides = {};
             serverStatus = null;
-            showToast(
-                `Kontras Material You diubah ke ${contrast === 'high' ? 'Tinggi' : contrast === 'medium' ? 'Sedang' : 'Standar'}.`,
-                'info',
-            );
+            showToast(t('toast.contrastChanged', { label: t(`m3.contrast.${contrast}`) }), 'info');
         }
     }
 
@@ -537,8 +553,7 @@
         androidOverrides = {};
         desktopOverrides = {};
         serverStatus = null;
-        const label = style === 'bold' ? 'Berani' : style === 'tinted' ? 'Berwarna' : 'Kalem';
-        showToast(`Warna UI (header, folder & border) diubah ke ${label}.`, 'info');
+        showToast(t('toast.chromeChanged', { label: t(`m3.chrome.${style}`) }), 'info');
     }
 
     function handleApplyCustomSeed(hex: string, variant: MaterialSchemeVariant) {
@@ -559,12 +574,12 @@
     }
 
     function handleSavePreset() {
-        const cleanName = themeName.trim() || 'Preset Kustom';
+        const cleanName = themeName.trim() || t('presets.defaultCustomName');
         const id = `custom-${Date.now()}`;
         const nextPreset: ThemePreset = {
             id,
             name: cleanName,
-            description: 'Preset tersimpan di browser (localStorage).',
+            description: t('presets.customDescription'),
             mode,
             palette: { ...palette },
             builtin: false,
@@ -574,9 +589,9 @@
         activePresetId = id;
         try {
             localStorage.setItem(STORAGE_PRESETS_KEY, JSON.stringify(nextList));
-            showToast(`Preset "${cleanName}" disimpan di browser.`);
+            showToast(t('toast.presetSaved', { name: cleanName }));
         } catch {
-            showToast('Gagal menyimpan preset (penyimpanan browser penuh).', 'info');
+            showToast(t('toast.presetSaveFull'), 'info');
         }
     }
 
@@ -589,7 +604,7 @@
         } catch {
             // ignore
         }
-        showToast('Preset tersimpan dihapus.', 'info');
+        showToast(t('toast.presetDeleted'), 'info');
     }
 
     async function handleUploadWallpaper(file: File) {
@@ -599,16 +614,16 @@
             customWallpaperName = file.name;
             const data = getImageDataFromSource(img);
             if (data) wallpaperSeeds = extractMaterialSeedsFromImageData(data, 6);
-            showToast(`Wallpaper "${file.name}" dimuat. Pilih kombinasi warna di panel Material You.`);
+            showToast(t('toast.wallpaperLoaded', { name: file.name }));
         } catch {
-            showToast('Gagal membaca berkas gambar.', 'info');
+            showToast(t('toast.wallpaperReadError'), 'info');
         }
     }
 
     function handleResetWallpaper() {
         customImageEl = null;
         customWallpaperName = null;
-        showToast('Kembali ke wallpaper prosedural bawaan.', 'info');
+        showToast(t('toast.wallpaperReset'), 'info');
     }
 
     function handleAutoFix() {
@@ -616,7 +631,7 @@
         androidOverrides = {};
         desktopOverrides = {};
         serverStatus = null;
-        showToast('Kontras teks, gelembung, badge, dan sintaks kode diperbaiki otomatis (≥ 4,5:1).');
+        showToast(t('toast.contrastFixed'));
     }
 
     async function handleVerifyServer(targetPlatform: Platform) {
@@ -631,13 +646,21 @@
             });
             const data = await res.json();
             if (!res.ok) {
-                showToast(data?.error || 'Audit server gagal.', 'info');
+                showToast(data?.error || t('toast.auditFailed'), 'info');
                 return;
             }
-            serverStatus = `Verifikasi Go API (${targetPlatform}): ${data.contrastPassed}/${data.contrastChecks.length} kontras lolos · ${data.totalKeys}/${data.expectedKeys} kunci · status ${data.allOk ? 'LOLOS' : 'PERLU PERBAIKAN'}.`;
-            showToast(`Audit Go API selesai (${data.allOk ? 'lolos semua' : 'ada catatan'}).`);
+            const statusText = data.allOk ? t('toast.auditStatusOk') : t('toast.auditStatusWarn');
+            serverStatus = t('toast.auditSummary', {
+                platform: targetPlatform,
+                passed: data.contrastPassed,
+                total: data.contrastChecks.length,
+                keys: data.totalKeys,
+                expected: data.expectedKeys,
+                status: statusText,
+            });
+            showToast(t('toast.auditDone', { status: statusText }));
         } catch {
-            showToast('Tidak dapat menghubungi endpoint audit Go API.', 'info');
+            showToast(t('toast.auditNetwork'), 'info');
         } finally {
             verifyingServer = false;
         }
@@ -659,11 +682,11 @@
                 }
                 themeName = file.name.replace(/\.attheme$/i, '');
                 previewMode = 'android';
-                showToast(`Impor .attheme berhasil (${Object.keys(parsed.keys).length} kunci).`);
+                showToast(t('toast.importAndroidOk', { count: Object.keys(parsed.keys).length }));
             } else {
                 const parsed = parseTDesktopZip(buf);
                 if (!parsed.colorsText) {
-                    showToast('Arsip tidak berisi colors.tdesktop-theme.', 'info');
+                    showToast(t('toast.importDesktopMissing'), 'info');
                     return;
                 }
                 const paletteObj = parseDesktopColorsText(parsed.colorsText);
@@ -682,10 +705,10 @@
                 }
                 themeName = file.name.replace(/\.(tdesktop-theme|zip)$/i, '');
                 previewMode = 'desktop';
-                showToast(`Impor .tdesktop-theme berhasil (${Object.keys(imported).length} kunci).`);
+                showToast(t('toast.importDesktopOk', { count: Object.keys(imported).length }));
             }
         } catch {
-            showToast('Gagal mengimpor berkas tema. Pastikan format valid.', 'info');
+            showToast(t('toast.importError'), 'info');
         }
     }
 
@@ -728,22 +751,34 @@
                 document.execCommand('copy');
                 ta.remove();
             }
-            showToast('Tautan pratinjau tema disalin! Siap dibagikan ke siapa saja.');
+            showToast(t('toast.shareCopied'));
         } catch {
-            showToast('Gagal menyalin tautan tema ke clipboard.', 'info');
+            showToast(t('toast.shareFailed'), 'info');
         }
     }
 
     function handleExportAndroid() {
         const { filename, bytes } = buildAndroidArtifact();
         triggerDownload(bytes, filename, 'application/octet-stream');
-        showToast(`Berhasil mengunduh ${filename} (${(bytes.length / 1024).toFixed(1)} KB, ${androidAudit.totalKeys} kunci).`);
+        showToast(
+            t('toast.exportAndroidOk', {
+                filename,
+                kb: (bytes.length / 1024).toFixed(1),
+                keys: androidAudit.totalKeys,
+            }),
+        );
     }
 
     function handleExportDesktop() {
         const { filename, bytes } = buildDesktopArtifact();
         triggerDownload(bytes, filename, 'application/zip');
-        showToast(`Berhasil mengunduh ${filename} (${(bytes.length / 1024).toFixed(1)} KB, ${desktopAudit.totalKeys} kunci).`);
+        showToast(
+            t('toast.exportDesktopOk', {
+                filename,
+                kb: (bytes.length / 1024).toFixed(1),
+                keys: desktopAudit.totalKeys,
+            }),
+        );
     }
 
     function handleSetOverride(platform: Platform, key: string, value: string) {
@@ -766,20 +801,32 @@
     function handleClearAllOverrides(platform: Platform) {
         if (platform === 'android') androidOverrides = {};
         else desktopOverrides = {};
-        showToast(`Semua override ${platform === 'android' ? 'Android' : 'Desktop'} direset.`, 'info');
+        showToast(
+            t('toast.overridesReset', { platform: platform === 'android' ? 'Android' : 'Desktop' }),
+            'info',
+        );
     }
 
     const defaultCaption = $derived(
-        `${themeName} (${mode === 'dark' ? 'Gelap' : 'Terang'})\nAndroid: ${androidAudit.contrastPassed}/${androidAudit.contrastChecks.length} WCAG · ${androidAudit.totalKeys} kunci\nDesktop: ${desktopAudit.contrastPassed}/${desktopAudit.contrastChecks.length} WCAG · ${desktopAudit.totalKeys} kunci`,
+        t('sendTg.captionTemplate', {
+            name: themeName,
+            mode: mode === 'dark' ? t('mode.dark') : t('mode.light'),
+            aPass: androidAudit.contrastPassed,
+            aTotal: androidAudit.contrastChecks.length,
+            aKeys: androidAudit.totalKeys,
+            dPass: desktopAudit.contrastPassed,
+            dTotal: desktopAudit.contrastChecks.length,
+            dKeys: desktopAudit.totalKeys,
+        }),
     );
 </script>
 
 <svelte:head>
-    <title>TeleTheme Studio — Pembuat Tema Telegram</title>
+    <title>{t('app.title')}</title>
 </svelte:head>
 
 <div class="app-shell">
-    <a href="#main-content" class="skip-link visually-hidden">Loncat ke konten utama</a>
+    <a href="#main-content" class="skip-link visually-hidden">{t('app.skipToMain')}</a>
 
     <HeaderBar
         {themeName}
@@ -798,9 +845,9 @@
     />
 
     <main id="main-content" class="studio-grid" tabindex="-1">
-        <aside class="left-rail" aria-label="Pengaturan tema, wallpaper, dan warna kustom">
+        <aside class="left-rail" aria-label={t('app.editorAria')}>
             <div class="panel rail-card">
-                <div class="rail-tabs" role="tablist" aria-label="Kategori editor tema">
+                <div class="rail-tabs" role="tablist" aria-label={t('tabs.aria')}>
                     <button
                         bind:this={tabThemeEl}
                         type="button"
@@ -813,7 +860,7 @@
                         onkeydown={handleRailTabKeydown}
                     >
                         <Palette size={14} aria-hidden="true" />
-                        Tema
+                        {t('tabs.theme')}
                     </button>
                     <button
                         bind:this={tabWallpaperEl}
@@ -827,7 +874,7 @@
                         onkeydown={handleRailTabKeydown}
                     >
                         <ImagePlus size={14} aria-hidden="true" />
-                        Wallpaper
+                        {t('tabs.wallpaper')}
                     </button>
                     <button
                         bind:this={tabCustomEl}
@@ -841,23 +888,23 @@
                         onkeydown={handleRailTabKeydown}
                     >
                         <SlidersHorizontal size={14} aria-hidden="true" />
-                        Kustom
+                        {t('tabs.custom')}
                     </button>
                 </div>
 
                 <div role="tabpanel" aria-labelledby="rail-tab-theme" hidden={railTab !== 'theme'}>
                     <div class="preset-section">
                         <div class="preset-head">
-                            <span class="preset-label">Preset Kurasi</span>
+                            <span class="preset-label">{t('presets.title')}</span>
                             <div class="preset-head-actions">
-                                <div class="segmented preset-filter" role="group" aria-label="Filter mode preset">
+                                <div class="segmented preset-filter" role="group" aria-label={t('presets.filterAria')}>
                                     <button
                                         type="button"
                                         class="segmented-btn"
                                         aria-pressed={presetFilter === 'all'}
                                         onclick={() => (presetFilter = 'all')}
                                     >
-                                        Semua
+                                        {t('presets.all')}
                                     </button>
                                     <button
                                         type="button"
@@ -865,7 +912,7 @@
                                         aria-pressed={presetFilter === 'dark'}
                                         onclick={() => (presetFilter = 'dark')}
                                     >
-                                        Gelap
+                                        {t('mode.dark')}
                                     </button>
                                     <button
                                         type="button"
@@ -873,15 +920,15 @@
                                         aria-pressed={presetFilter === 'light'}
                                         onclick={() => (presetFilter = 'light')}
                                     >
-                                        Terang
+                                        {t('mode.light')}
                                     </button>
                                 </div>
                                 <button
                                     type="button"
                                     class="btn btn-icon btn-sm"
                                     onclick={handleSavePreset}
-                                    aria-label="Simpan sebagai preset browser"
-                                    title="Simpan preset ke localStorage"
+                                    aria-label={t('presets.saveAria')}
+                                    title={t('presets.saveTitle')}
                                 >
                                     <Save size={13} />
                                 </button>
@@ -890,8 +937,8 @@
                                         type="button"
                                         class="btn btn-icon btn-sm btn-danger"
                                         onclick={handleDeleteCustomPreset}
-                                        aria-label="Hapus preset tersimpan ini"
-                                        title="Hapus preset tersimpan"
+                                        aria-label={t('presets.deleteAria')}
+                                        title={t('presets.deleteTitle')}
                                     >
                                         <Trash2 size={13} />
                                     </button>
@@ -899,13 +946,13 @@
                             </div>
                         </div>
 
-                        <div class="preset-grid" role="group" aria-label="Daftar preset tema kurasi">
+                        <div class="preset-grid" role="group" aria-label={t('presets.listAria')}>
                             {#each visiblePresets as p (p.id)}
                                 <button
                                     type="button"
                                     class="preset-card"
                                     aria-pressed={activePresetId === p.id && !activeSeedHex}
-                                    title={p.description}
+                                    title={presetDescription(p)}
                                     onclick={() => handleSelectPreset(p.id)}
                                 >
                                     <svg class="preset-orb" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
@@ -960,7 +1007,7 @@
                     <WallpaperPanel
                         embedded={true}
                         wallpaperUrl={wallpaperDataUrl}
-                        wallpaperLabel={customWallpaperName ?? 'Wallpaper Prosedural Bawaan'}
+                        wallpaperLabel={customWallpaperName ?? t('wallpaper.defaultLabel')}
                         wallpaperSizeKb={wallpaperBytes.length / 1024}
                         hasCustomWallpaper={Boolean(customWallpaperName)}
                         {palette}
@@ -1011,8 +1058,8 @@
     </main>
 
     <footer class="studio-footer">
-        TeleTheme Studio · Pembuat Tema Telegram Android &amp; Desktop ·
-        <a href={`${basePath}/llms.txt`} class="footer-link">Panduan Agent &amp; MCP</a>
+        {t('footer.tagline')}
+        <a href={`${basePath}/llms.txt`} class="footer-link">{t('footer.agentGuide')}</a>
         <span class="visually-hidden">({laravelVersion})</span>
     </footer>
 

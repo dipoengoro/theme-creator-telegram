@@ -1669,6 +1669,44 @@ dialog[open] {
     background: var(--border);
 }
 
+.lang-btn {
+    padding: 5px 8px;
+    gap: 5px;
+}
+
+.lang-code {
+    font-size: 0.71rem;
+    font-weight: 700;
+    letter-spacing: 0.03em;
+}
+
+.lang-menu {
+    min-width: 196px;
+}
+
+.lang-menu-item {
+    min-height: 33px;
+    padding: 6px 9px;
+}
+
+.lang-code-pill {
+    font-family: ui-monospace, monospace;
+    font-size: 0.65rem;
+    font-weight: 700;
+    padding: 1px 5px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: var(--bg-elevated);
+    color: var(--text-muted);
+    flex-shrink: 0;
+}
+
+.lang-native {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
 /* ===== 3-Tab Left Studio Rail ===== */
 .rail-card {
     padding: 12px 14px 14px;

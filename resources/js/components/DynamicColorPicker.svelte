@@ -1,5 +1,6 @@
 <script lang="ts">
     import { Check, Palette, Pipette, Sparkles } from 'lucide-svelte';
+    import { t } from '../i18n/index.svelte';
     import { isValidColorHex, normalizeHex6 } from '../engine/color';
     import {
         buildBasicPaletteOptions,
@@ -133,10 +134,10 @@
             <Palette size={15} aria-hidden="true" />
             Material You
         </h2>
-        <span class="m3-mode-badge">{mode === 'dark' ? 'Gelap' : 'Terang'}</span>
+        <span class="m3-mode-badge">{mode === 'dark' ? t('mode.dark') : t('mode.light')}</span>
     </div>
 
-    <div class="m3-tablist" role="tablist" aria-label="Sumber warna tema">
+    <div class="m3-tablist" role="tablist" aria-label={t('m3.sourceAria')}>
         <button
             bind:this={tabWallpaperEl}
             type="button"
@@ -149,7 +150,7 @@
             onkeydown={handleTabKeydown}
         >
             <Sparkles size={13} aria-hidden="true" />
-            Warna Wallpaper
+            {t('m3.tabWallpaper')}
         </button>
         <button
             bind:this={tabBasicEl}
@@ -163,7 +164,7 @@
             onkeydown={handleTabKeydown}
         >
             <Palette size={13} aria-hidden="true" />
-            Warna Dasar
+            {t('m3.tabBasic')}
         </button>
     </div>
 
@@ -175,7 +176,7 @@
     >
         <div class="m3-panel-inner">
             <div class="m3-select-row">
-                <label for="m3-wp-variant" class="m3-section-label" style="margin:0;">Gaya skema</label>
+                <label for="m3-wp-variant" class="m3-section-label" style="margin:0;">{t('m3.schemeStyle')}</label>
                 <select
                     id="m3-wp-variant"
                     class="input-select m3-variant-select"
@@ -186,14 +187,14 @@
                         if (val !== 'auto') onChangeVariant(val);
                     }}
                 >
-                    <option value="auto">Campuran — Semua gaya otomatis</option>
+                    <option value="auto">{t('m3.mixedOption')}</option>
                     {#each MATERIAL_VARIANTS as v (v.id)}
-                        <option value={v.id}>{v.label} — {v.description}</option>
+                        <option value={v.id}>{v.label} — {t(`m3.variant.${v.id}`)}</option>
                     {/each}
                 </select>
             </div>
 
-            <div class="m3-swatch-grid" role="group" aria-label="Pilihan kombinasi warna dari wallpaper">
+            <div class="m3-swatch-grid" role="group" aria-label={t('m3.wallpaperGridAria')}>
                 {#each wallpaperOptions as opt (opt.id)}
                     <button
                         type="button"
@@ -241,7 +242,7 @@
     >
         <div class="m3-panel-inner">
             <div class="m3-select-row">
-                <label for="m3-basic-variant" class="m3-section-label" style="margin:0;">Gaya skema</label>
+                <label for="m3-basic-variant" class="m3-section-label" style="margin:0;">{t('m3.schemeStyle')}</label>
                 <select
                     id="m3-basic-variant"
                     class="input-select m3-variant-select"
@@ -252,12 +253,12 @@
                     }}
                 >
                     {#each MATERIAL_VARIANTS as v (v.id)}
-                        <option value={v.id}>{v.label} — {v.description}</option>
+                        <option value={v.id}>{v.label} — {t(`m3.variant.${v.id}`)}</option>
                     {/each}
                 </select>
             </div>
 
-            <div class="m3-swatch-grid" role="group" aria-label="Pilihan warna dasar Material You">
+            <div class="m3-swatch-grid" role="group" aria-label={t('m3.basicGridAria')}>
                 {#each basicOptions as opt (opt.id)}
                     <button
                         type="button"
@@ -294,11 +295,11 @@
                 <div class="m3-custom-head">
                     <label for="m3-custom-seed-hex" class="m3-custom-label">
                         <Pipette size={13} aria-hidden="true" />
-                        Warna seed bebas
+                        {t('m3.customSeed')}
                     </label>
                     <input
                         type="color"
-                        aria-label="Pemilih warna seed bebas"
+                        aria-label={t('m3.customSeedPickerAria')}
                         class="color-picker"
                         value={isValidColorHex(customSeedInput) ? normalizeHex6(customSeedInput) : '#6750A4'}
                         oninput={(e) => {
@@ -318,15 +319,17 @@
                     />
                 </div>
                 <div class="m3-section-label" style="margin-top:8px;">
-                    8 variasi dari {isValidColorHex(customSeedInput) ? normalizeHex6(customSeedInput) : '#6750A4'}
+                    {t('m3.customVariations', {
+                        hex: isValidColorHex(customSeedInput) ? normalizeHex6(customSeedInput) : '#6750A4',
+                    })}
                 </div>
-                <div class="m3-swatch-grid" role="group" aria-label="Variasi gaya dari warna seed bebas">
+                <div class="m3-swatch-grid" role="group" aria-label={t('m3.customGridAria')}>
                     {#each customSeedOptions as opt (opt.id)}
                         <button
                             type="button"
                             class="m3-swatch-btn"
                             aria-pressed={isOptionSelected(opt)}
-                            aria-label={`Variasi ${opt.label} dari ${opt.seedHex}`}
+                            aria-label={t('m3.variationAria', { label: opt.label, hex: opt.seedHex })}
                             title={`${opt.label} · ${opt.sublabel ?? ''}`}
                             onclick={() => onApplyOption(opt)}
                         >
@@ -357,25 +360,25 @@
     </div>
 
     <div class="m3-contrast-row m3-chrome-row">
-        <span class="m3-section-label" style="margin:0;">Warna UI</span>
-        <div class="segmented" role="group" aria-label="Variasi warna header, folder, dan border">
+        <span class="m3-section-label" style="margin:0;">{t('m3.uiColors')}</span>
+        <div class="segmented" role="group" aria-label={t('m3.uiColorsAria')}>
             {#each MATERIAL_CHROME_STYLES as cs (cs.id)}
                 <button
                     type="button"
                     class="segmented-btn"
                     aria-pressed={activeChromeStyle === cs.id}
-                    title={cs.description}
+                    title={t(`m3.chrome.${cs.id}Desc`)}
                     onclick={() => onChangeChromeStyle(cs.id)}
                 >
-                    {cs.label}
+                    {t(`m3.chrome.${cs.id}`)}
                 </button>
             {/each}
         </div>
     </div>
 
     <div class="m3-contrast-row" style="margin-top:8px;padding-top:8px;">
-        <span class="m3-section-label" style="margin:0;">Kontras</span>
-        <div class="segmented" role="group" aria-label="Tingkat kontras Material You">
+        <span class="m3-section-label" style="margin:0;">{t('m3.contrast')}</span>
+        <div class="segmented" role="group" aria-label={t('m3.contrastAria')}>
             {#each MATERIAL_CONTRAST_LEVELS as c (c.id)}
                 <button
                     type="button"
@@ -383,7 +386,7 @@
                     aria-pressed={activeContrast === c.id}
                     onclick={() => onChangeContrast(c.id)}
                 >
-                    {c.label}
+                    {t(`m3.contrast.${c.id}`)}
                 </button>
             {/each}
         </div>

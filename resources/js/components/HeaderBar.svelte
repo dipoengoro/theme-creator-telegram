@@ -1,7 +1,9 @@
 <script lang="ts">
     import {
+        Check,
         ChevronDown,
         Download,
+        Globe,
         Moon,
         Send,
         Share2,
@@ -10,6 +12,7 @@
         Sun,
         Upload,
     } from 'lucide-svelte';
+    import { i18n, SUPPORTED_LOCALES, t } from '../i18n/index.svelte';
     import type { ThemeMode } from '../engine/types';
 
     let {
@@ -42,17 +45,29 @@
 
     let fileInput: HTMLInputElement | undefined = $state();
     let menuWrapEl: HTMLDivElement | undefined = $state();
+    let langWrapEl: HTMLDivElement | undefined = $state();
     let menuOpen = $state(false);
+    let langOpen = $state(false);
+
+    const activeLocaleInfo = $derived(
+        SUPPORTED_LOCALES.find((l) => l.code === i18n.locale) ?? SUPPORTED_LOCALES[0],
+    );
+    const uiThemeLabel = $derived(t(`header.uiTheme.${uiTheme}`));
 
     function handleWindowPointerDown(e: PointerEvent) {
-        if (menuOpen && menuWrapEl && !menuWrapEl.contains(e.target as Node)) {
+        const target = e.target as Node;
+        if (menuOpen && menuWrapEl && !menuWrapEl.contains(target)) {
             menuOpen = false;
+        }
+        if (langOpen && langWrapEl && !langWrapEl.contains(target)) {
+            langOpen = false;
         }
     }
 
     function handleWindowKeydown(e: KeyboardEvent) {
-        if (menuOpen && e.key === 'Escape') {
+        if (e.key === 'Escape') {
             menuOpen = false;
+            langOpen = false;
         }
     }
 </script>
@@ -81,17 +96,17 @@
     </div>
 
     <div class="header-center">
-        <label for="theme-name-input" class="visually-hidden">Nama tema</label>
+        <label for="theme-name-input" class="visually-hidden">{t('header.themeNameLabel')}</label>
         <input
             id="theme-name-input"
             type="text"
             class="input-text header-name-input"
             value={themeName}
             oninput={(e) => onThemeNameChange((e.currentTarget as HTMLInputElement).value)}
-            placeholder="Nama tema..."
+            placeholder={t('header.themeNamePlaceholder')}
         />
 
-        <div class="segmented" role="group" aria-label="Mode tema Telegram">
+        <div class="segmented" role="group" aria-label={t('header.themeModeAria')}>
             <button
                 type="button"
                 class="segmented-btn"
@@ -99,7 +114,7 @@
                 onclick={() => onModeChange('dark')}
             >
                 <Moon size={12} aria-hidden="true" />
-                Gelap
+                {t('mode.dark')}
             </button>
             <button
                 type="button"
@@ -108,7 +123,7 @@
                 onclick={() => onModeChange('light')}
             >
                 <Sun size={12} aria-hidden="true" />
-                Terang
+                {t('mode.light')}
             </button>
         </div>
     </div>
@@ -127,12 +142,57 @@
             }}
         />
 
+        <div class="header-menu-wrap" bind:this={langWrapEl}>
+            <button
+                type="button"
+                class="btn lang-btn"
+                aria-haspopup="menu"
+                aria-expanded={langOpen}
+                aria-label={t('header.languageAria', { lang: activeLocaleInfo.nativeName })}
+                title={activeLocaleInfo.nativeName}
+                onclick={() => {
+                    langOpen = !langOpen;
+                    if (langOpen) menuOpen = false;
+                }}
+            >
+                <Globe size={13} aria-hidden="true" />
+                <span class="lang-code">{activeLocaleInfo.shortLabel}</span>
+                <ChevronDown size={12} aria-hidden="true" />
+            </button>
+
+            {#if langOpen}
+                <div class="header-menu lang-menu" role="menu" aria-label={t('header.languageMenuAria')}>
+                    {#each SUPPORTED_LOCALES as loc (loc.code)}
+                        <button
+                            type="button"
+                            role="menuitemradio"
+                            aria-checked={i18n.locale === loc.code}
+                            lang={loc.code}
+                            class="header-menu-item lang-menu-item"
+                            onclick={() => {
+                                i18n.setLocale(loc.code);
+                                langOpen = false;
+                            }}
+                        >
+                            <span class="lang-code-pill">{loc.shortLabel}</span>
+                            <span class="lang-native">{loc.nativeName}</span>
+                            {#if i18n.locale === loc.code}
+                                <span style="margin-left:auto;color:var(--brand);display:inline-flex;">
+                                    <Check size={13} aria-hidden="true" />
+                                </span>
+                            {/if}
+                        </button>
+                    {/each}
+                </div>
+            {/if}
+        </div>
+
         <button
             type="button"
             class="btn btn-icon"
             onclick={onToggleUiTheme}
-            aria-label={`Ubah tampilan studio (saat ini: ${uiTheme})`}
-            title={`Tema tampilan UI: ${uiTheme}`}
+            aria-label={t('header.uiThemeAria', { theme: uiThemeLabel })}
+            title={t('header.uiThemeTitle', { theme: uiThemeLabel })}
         >
             {#if uiTheme === 'light'}
                 <Sun size={14} />
@@ -147,15 +207,18 @@
                 class="btn"
                 aria-haspopup="menu"
                 aria-expanded={menuOpen}
-                onclick={() => (menuOpen = !menuOpen)}
+                onclick={() => {
+                    menuOpen = !menuOpen;
+                    if (menuOpen) langOpen = false;
+                }}
             >
                 <Download size={13} aria-hidden="true" />
-                Ekspor
+                {t('header.export')}
                 <ChevronDown size={13} aria-hidden="true" />
             </button>
 
             {#if menuOpen}
-                <div class="header-menu" role="menu" aria-label="Opsi ekspor dan impor tema">
+                <div class="header-menu" role="menu" aria-label={t('header.exportMenuAria')}>
                     <button
                         type="button"
                         role="menuitem"
@@ -166,7 +229,7 @@
                         }}
                     >
                         <Smartphone size={14} aria-hidden="true" />
-                        <span>Unduh Android <small>.attheme</small></span>
+                        <span>{t('header.downloadAndroid')} <small>.attheme</small></span>
                     </button>
                     <button
                         type="button"
@@ -178,7 +241,7 @@
                         }}
                     >
                         <Monitor size={14} aria-hidden="true" />
-                        <span>Unduh Desktop <small>.tdesktop-theme</small></span>
+                        <span>{t('header.downloadDesktop')} <small>.tdesktop-theme</small></span>
                     </button>
                     <div class="header-menu-sep" role="separator"></div>
                     <button
@@ -191,7 +254,7 @@
                         }}
                     >
                         <Share2 size={14} aria-hidden="true" />
-                        <span>Salin Link Pratinjau</span>
+                        <span>{t('header.copyShareLink')}</span>
                     </button>
                     <button
                         type="button"
@@ -203,7 +266,7 @@
                         }}
                     >
                         <Upload size={14} aria-hidden="true" />
-                        <span>Impor Berkas Tema...</span>
+                        <span>{t('header.importFile')}</span>
                     </button>
                 </div>
             {/if}
@@ -213,10 +276,10 @@
             type="button"
             class="btn btn-tg"
             onclick={onOpenSendTelegram}
-            title={botConfigured ? 'Kirim tema langsung via Bot Telegram' : 'Lihat setup Bot Telegram (.env)'}
+            title={botConfigured ? t('header.sendTelegramConfiguredTitle') : t('header.sendTelegramUnconfiguredTitle')}
         >
             <Send size={13} aria-hidden="true" />
-            Kirim Telegram
+            {t('header.sendTelegram')}
         </button>
     </div>
 </header>

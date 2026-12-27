@@ -10,6 +10,7 @@
         X,
         XCircle,
     } from 'lucide-svelte';
+    import { t } from '../i18n/index.svelte';
     import type { TelegramBotStatus } from '../engine/types';
 
     interface SavedSession {
@@ -70,7 +71,7 @@
             if (typeof parsed?.token === 'string' && parsed.token.includes('.')) {
                 return {
                     token: parsed.token,
-                    label: String(parsed.label || 'Akun Telegram'),
+                    label: String(parsed.label || t('sendTg.defaultAccountLabel')),
                 };
             }
         } catch {
@@ -109,24 +110,24 @@
             if (!res.ok) {
                 stopPolling();
                 connectState = 'error';
-                connectError = data?.error || `Gagal memeriksa status koneksi (HTTP ${res.status}).`;
+                connectError = data?.error || t('sendTg.errStatusCheck', { status: res.status });
                 return;
             }
             if (data?.status === 'connected' && data?.session) {
                 stopPolling();
                 const session: SavedSession = {
                     token: String(data.session),
-                    label: String(data.label || 'Akun Telegram'),
+                    label: String(data.label || t('sendTg.defaultAccountLabel')),
                 };
                 persistSession(session);
                 connectState = 'idle';
                 connectCode = '';
                 deepLink = '';
-                onNotify(`Telegram terhubung sebagai ${session.label}.`);
+                onNotify(t('toast.tgConnected', { label: session.label }));
             } else if (data?.status === 'expired') {
                 stopPolling();
                 connectState = 'expired';
-                connectError = 'Tautan penghubung sudah kedaluwarsa. Buat tautan baru untuk melanjutkan.';
+                connectError = t('sendTg.errExpired');
             }
         } catch {
             // Keep polling on transient network blip
@@ -146,7 +147,7 @@
             const data = await res.json();
             if (!res.ok) {
                 connectState = 'error';
-                connectError = data?.error || `Gagal membuat tautan bot (HTTP ${res.status}).`;
+                connectError = data?.error || t('sendTg.errCreateLink', { status: res.status });
                 return;
             }
             connectCode = String(data.code || '');
@@ -158,7 +159,7 @@
             }, 2000);
         } catch {
             connectState = 'error';
-            connectError = 'Tidak dapat menghubungi server untuk membuat tautan Telegram.';
+            connectError = t('sendTg.errCreateLinkNetwork');
         }
     }
 
@@ -209,12 +210,12 @@
         sentFailures = [];
 
         if (!savedSession) {
-            errorMsg = 'Hubungkan akun Telegram terlebih dahulu.';
+            errorMsg = t('sendTg.errConnectFirst');
             void startConnect();
             return;
         }
         if (!sendAndroid && !sendDesktop) {
-            errorMsg = 'Pilih minimal satu berkas tema (.attheme atau .tdesktop-theme).';
+            errorMsg = t('sendTg.errChooseFile');
             return;
         }
 
@@ -244,13 +245,13 @@
             const data = await res.json();
             if (res.status === 401) {
                 persistSession(null);
-                errorMsg = data?.error || 'Sesi Telegram tidak valid. Silakan hubungkan ulang.';
+                errorMsg = data?.error || t('sendTg.errSessionExpired');
                 void startConnect();
                 return;
             }
             if (!res.ok) {
                 sentFailures = Array.isArray(data?.failures) ? data.failures : [];
-                errorMsg = data?.error || `Gagal mengirim (HTTP ${res.status}).`;
+                errorMsg = data?.error || t('sendTg.errSendStatus', { status: res.status });
                 return;
             }
 
@@ -258,14 +259,14 @@
             sentFailures = Array.isArray(data?.failures) ? data.failures : [];
             if (sentFailures.length > 0) {
                 onNotify(
-                    `Terkirim sebagian: ${sentResults.length} sukses, ${sentFailures.length} gagal.`,
+                    t('toast.tgSentPartial', { ok: sentResults.length, fail: sentFailures.length }),
                     'info',
                 );
             } else {
-                onNotify(`Tema "${themeName}" terkirim ke Telegram (${sentResults.length} berkas).`);
+                onNotify(t('toast.tgSentOk', { name: themeName, count: sentResults.length }));
             }
         } catch {
-            errorMsg = 'Gagal menghubungi endpoint pengiriman Bot Telegram.';
+            errorMsg = t('sendTg.errSendNetwork');
         } finally {
             sending = false;
         }
@@ -287,14 +288,14 @@
 >
     <div class="dialog-head">
         <div>
-            <h1 id="tg-send-title">Kirim Tema ke Telegram</h1>
+            <h1 id="tg-send-title">{t('sendTg.title')}</h1>
             <div style="font-size:0.73rem;color:var(--text-muted);">
                 {#if !botStatus.configured}
-                    Menunggu TELEGRAM_BOT_TOKEN di .env server
+                    {t('sendTg.subtitleUnconfigured')}
                 {:else if savedSession}
-                    Terhubung ke <strong>{savedSession.label}</strong>
+                    {t('sendTg.subtitleConnected', { label: savedSession.label })}
                 {:else}
-                    1-klik hubungkan lewat bot — tanpa daftar, tanpa PIN
+                    {t('sendTg.subtitleConnect')}
                 {/if}
             </div>
         </div>
@@ -302,7 +303,7 @@
             type="button"
             class="btn btn-icon"
             onclick={() => dialogEl?.close()}
-            aria-label="Tutup dialog kirim Telegram"
+            aria-label={t('sendTg.closeAria')}
             autofocus
         >
             <X size={16} />
@@ -316,16 +317,13 @@
                     <Settings size={16} aria-hidden="true" />
                 </span>
                 <div>
-                    <strong>Bot Telegram belum diaktifkan (fail-closed)</strong>
-                    <span>
-                        Isi token bot khusus TeleTheme Studio di <code>.env</code>
-                        (jangan kirim token lewat chat), lalu restart container:
-                    </span>
+                    <strong>{t('sendTg.unconfiguredTitle')}</strong>
+                    <span>{t('sendTg.unconfiguredDesc')}</span>
                 </div>
             </div>
 
             <div class="code-block">TELEGRAM_BOT_TOKEN=123456789:ABCdef...
-TELEGRAM_BOT_USERNAME=NamaBotKamu # opsional (otomatis dari getMe)</div>
+TELEGRAM_BOT_USERNAME=NamaBotKamu # optional</div>
 
             <div class="code-block" style="margin-top:8px;">docker compose up -d --force-recreate web</div>
         {:else if !savedSession}
@@ -335,11 +333,8 @@ TELEGRAM_BOT_USERNAME=NamaBotKamu # opsional (otomatis dari getMe)</div>
                         <Link2 size={16} aria-hidden="true" />
                     </span>
                     <div>
-                        <strong>Hubungkan akun Telegram kamu sekali saja</strong>
-                        <span>
-                            Tidak perlu cari ID angka atau PIN. Tekan tombol di bawah untuk membuka bot di Telegram,
-                            lalu tekan <strong>Start</strong>.
-                        </span>
+                        <strong>{t('sendTg.connectTitle')}</strong>
+                        <span>{t('sendTg.connectDesc')}</span>
                     </div>
                 </div>
 
@@ -348,7 +343,7 @@ TELEGRAM_BOT_USERNAME=NamaBotKamu # opsional (otomatis dari getMe)</div>
                         <span class="spin" style="display:inline-flex;color:var(--brand);flex-shrink:0;">
                             <RefreshCw size={16} aria-hidden="true" />
                         </span>
-                        <span>Menyiapkan tautan koneksi bot Telegram...</span>
+                        <span>{t('sendTg.preparingLink')}</span>
                     </div>
                 {:else if connectState === 'waiting' && deepLink}
                     <a
@@ -359,7 +354,7 @@ TELEGRAM_BOT_USERNAME=NamaBotKamu # opsional (otomatis dari getMe)</div>
                         style="width:100%;min-height:40px;font-size:0.84rem;text-decoration:none;"
                     >
                         <ExternalLink size={15} aria-hidden="true" />
-                        Buka @{connectBotUsername || 'Bot'} &amp; Tekan Start
+                        {t('sendTg.openBotBtn', { bot: connectBotUsername || 'Bot' })}
                     </a>
 
                     <div class="pitfall-item" role="status" aria-live="polite">
@@ -367,8 +362,8 @@ TELEGRAM_BOT_USERNAME=NamaBotKamu # opsional (otomatis dari getMe)</div>
                             <RefreshCw size={15} aria-hidden="true" />
                         </span>
                         <div>
-                            <strong>Menunggu kamu menekan /start di Telegram...</strong>
-                            <span>Halaman ini akan otomatis terhubung begitu bot menerima pesan Start.</span>
+                            <strong>{t('sendTg.waitingStart')}</strong>
+                            <span>{t('sendTg.waitingStartSub')}</span>
                         </div>
                     </div>
                 {:else if connectState === 'expired' || connectState === 'error'}
@@ -377,12 +372,12 @@ TELEGRAM_BOT_USERNAME=NamaBotKamu # opsional (otomatis dari getMe)</div>
                             <XCircle size={16} aria-hidden="true" />
                         </span>
                         <span style="color:var(--fail);font-weight:600;">
-                            {connectError || 'Gagal menyiapkan tautan koneksi Telegram.'}
+                            {connectError || t('sendTg.connectFailedFallback')}
                         </span>
                     </div>
                     <button type="button" class="btn btn-primary" onclick={() => void startConnect()}>
                         <RefreshCw size={14} aria-hidden="true" />
-                        Buat Tautan Baru
+                        {t('sendTg.newLinkBtn')}
                     </button>
                 {/if}
 
@@ -396,7 +391,7 @@ TELEGRAM_BOT_USERNAME=NamaBotKamu # opsional (otomatis dari getMe)</div>
                 {/if}
 
                 <div style="display:flex;justify-content:flex-end;gap:8px;">
-                    <button type="button" class="btn" onclick={() => dialogEl?.close()}>Tutup</button>
+                    <button type="button" class="btn" onclick={() => dialogEl?.close()}>{t('sendTg.closeBtn')}</button>
                 </div>
             </div>
         {:else}
@@ -406,29 +401,29 @@ TELEGRAM_BOT_USERNAME=NamaBotKamu # opsional (otomatis dari getMe)</div>
                         <CheckCircle2 size={16} aria-hidden="true" />
                     </span>
                     <div style="flex:1;min-width:0;">
-                        <strong style="color:var(--ok);">Terhubung ke {savedSession.label}</strong>
-                        <span>Siap menerima tema langsung di chat pribadi bot tanpa PIN.</span>
+                        <strong style="color:var(--ok);">{t('sendTg.connectedTitle', { label: savedSession.label })}</strong>
+                        <span>{t('sendTg.connectedDesc')}</span>
                     </div>
                     <button type="button" class="btn btn-sm" onclick={handleDisconnect}>
                         <Unlink size={12} aria-hidden="true" />
-                        Ganti Akun
+                        {t('sendTg.switchAccount')}
                     </button>
                 </div>
 
                 <fieldset style="border:1px solid var(--border);border-radius:8px;padding:10px 12px;margin:0;">
-                    <legend style="font-size:0.76rem;font-weight:700;padding:0 6px;">Berkas yang dikirim</legend>
+                    <legend style="font-size:0.76rem;font-weight:700;padding:0 6px;">{t('sendTg.filesLegend')}</legend>
                     <label class="toggle-row" for="send-android-chk">
                         <input id="send-android-chk" type="checkbox" bind:checked={sendAndroid} />
-                        <span>Android (<code>.attheme</code> + wallpaper JPEG)</span>
+                        <span>{t('sendTg.androidFileLabel')}</span>
                     </label>
                     <label class="toggle-row" for="send-desktop-chk">
                         <input id="send-desktop-chk" type="checkbox" bind:checked={sendDesktop} />
-                        <span>Desktop (<code>.tdesktop-theme</code> ZIP + wallpaper)</span>
+                        <span>{t('sendTg.desktopFileLabel')}</span>
                     </label>
                 </fieldset>
 
                 <div class="form-field">
-                    <label for="tg-caption">Caption pesan</label>
+                    <label for="tg-caption">{t('sendTg.captionLabel')}</label>
                     <textarea id="tg-caption" class="input-textarea" bind:value={caption}></textarea>
                 </div>
 
@@ -448,9 +443,7 @@ TELEGRAM_BOT_USERNAME=NamaBotKamu # opsional (otomatis dari getMe)</div>
                         </span>
                         <div>
                             <strong style="color:var(--ok);">
-                                {sentFailures.length > 0
-                                    ? 'Terkirim sebagian ke Telegram'
-                                    : 'Berhasil dikirim ke Telegram!'}
+                                {sentFailures.length > 0 ? t('sendTg.sentPartial') : t('sendTg.sentSuccess')}
                             </strong>
                             <ul style="margin:4px 0 0;padding-left:16px;font-size:0.73rem;">
                                 {#each sentResults as item (`${item.filename}-${item.messageId}`)}
@@ -470,7 +463,7 @@ TELEGRAM_BOT_USERNAME=NamaBotKamu # opsional (otomatis dari getMe)</div>
                             <XCircle size={16} aria-hidden="true" />
                         </span>
                         <div>
-                            <strong style="color:var(--warn);">Sebagian berkas gagal terkirim:</strong>
+                            <strong style="color:var(--warn);">{t('sendTg.failedPartial')}</strong>
                             <ul style="margin:4px 0 0;padding-left:16px;font-size:0.73rem;">
                                 {#each sentFailures as f (`${f.filename}`)}
                                     <li><code>{f.filename}</code>: {f.error}</li>
@@ -481,10 +474,10 @@ TELEGRAM_BOT_USERNAME=NamaBotKamu # opsional (otomatis dari getMe)</div>
                 {/if}
 
                 <div style="display:flex;justify-content:flex-end;gap:8px;">
-                    <button type="button" class="btn" onclick={() => dialogEl?.close()}>Tutup</button>
+                    <button type="button" class="btn" onclick={() => dialogEl?.close()}>{t('sendTg.closeBtn')}</button>
                     <button type="submit" class="btn btn-tg" disabled={sending}>
                         <Send size={14} aria-hidden="true" />
-                        {sending ? 'Mengirim...' : 'Kirim Sekarang'}
+                        {sending ? t('sendTg.sending') : t('sendTg.sendNow')}
                     </button>
                 </div>
             </form>

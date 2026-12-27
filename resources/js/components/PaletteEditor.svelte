@@ -1,5 +1,6 @@
 <script lang="ts">
     import { ChevronDown, Code2, SlidersHorizontal } from 'lucide-svelte';
+    import { t, type TranslationKey } from '../i18n/index.svelte';
     import { isValidColorHex, normalizeHex6 } from '../engine/color';
     import type { ThemePalette } from '../engine/types';
 
@@ -9,78 +10,78 @@
 
     interface FieldDef {
         key: ColorKey;
-        label: string;
+        labelKey: TranslationKey;
         optional?: boolean;
         fallbackKey?: ColorKey;
     }
 
-    const GROUPS: Array<{ title: string; open?: boolean; fields: FieldDef[] }> = [
+    const GROUPS: Array<{ titleKey: TranslationKey; open?: boolean; fields: FieldDef[] }> = [
         {
-            title: 'Gelembung Pesan',
+            titleKey: 'palette.group.bubbles',
             open: true,
             fields: [
-                { key: 'inBubble', label: 'Gelembung masuk' },
-                { key: 'inBubbleSel', label: 'Masuk (terpilih)' },
-                { key: 'inText', label: 'Teks masuk' },
-                { key: 'inTextDim', label: 'Jam / info masuk' },
-                { key: 'outBubble', label: 'Gelembung keluar' },
-                { key: 'outBubbleSel', label: 'Keluar (terpilih)' },
-                { key: 'outText', label: 'Teks keluar' },
-                { key: 'outTextDim', label: 'Jam / info keluar' },
+                { key: 'inBubble', labelKey: 'palette.field.inBubble' },
+                { key: 'inBubbleSel', labelKey: 'palette.field.inBubbleSel' },
+                { key: 'inText', labelKey: 'palette.field.inText' },
+                { key: 'inTextDim', labelKey: 'palette.field.inTextDim' },
+                { key: 'outBubble', labelKey: 'palette.field.outBubble' },
+                { key: 'outBubbleSel', labelKey: 'palette.field.outBubbleSel' },
+                { key: 'outText', labelKey: 'palette.field.outText' },
+                { key: 'outTextDim', labelKey: 'palette.field.outTextDim' },
             ],
         },
         {
-            title: 'Bilah, Folder & Border',
+            titleKey: 'palette.group.chrome',
             open: true,
             fields: [
-                { key: 'headerBg', label: 'Header / Bilah atas', optional: true, fallbackKey: 'bgSurface' },
-                { key: 'folderBg', label: 'Bilah folder / Sidebar', optional: true, fallbackKey: 'bgList' },
-                { key: 'composeBg', label: 'Panel tulis chat', optional: true, fallbackKey: 'bgWindow' },
-                { key: 'line', label: 'Border & garis pemisah' },
+                { key: 'headerBg', labelKey: 'palette.field.headerBg', optional: true, fallbackKey: 'bgSurface' },
+                { key: 'folderBg', labelKey: 'palette.field.folderBg', optional: true, fallbackKey: 'bgList' },
+                { key: 'composeBg', labelKey: 'palette.field.composeBg', optional: true, fallbackKey: 'bgWindow' },
+                { key: 'line', labelKey: 'palette.field.line' },
             ],
         },
         {
-            title: 'Aksen & Semantik',
+            titleKey: 'palette.group.accent',
             open: true,
             fields: [
-                { key: 'accent', label: 'Aksen utama (ikon/link)' },
-                { key: 'accentDeep', label: 'Aksen pekat (tombol/badge)' },
-                { key: 'accentSoft', label: 'Aksen lembut (sorotan)' },
-                { key: 'secondary', label: 'Sekunder (verified/lilac)' },
-                { key: 'green', label: 'Hijau (sukses/poll)' },
-                { key: 'red', label: 'Merah (error/salah)' },
-                { key: 'gold', label: 'Emas (bintang/string)' },
+                { key: 'accent', labelKey: 'palette.field.accent' },
+                { key: 'accentDeep', labelKey: 'palette.field.accentDeep' },
+                { key: 'accentSoft', labelKey: 'palette.field.accentSoft' },
+                { key: 'secondary', labelKey: 'palette.field.secondary' },
+                { key: 'green', labelKey: 'palette.field.green' },
+                { key: 'red', labelKey: 'palette.field.red' },
+                { key: 'gold', labelKey: 'palette.field.gold' },
             ],
         },
         {
-            title: 'Permukaan & Latar',
+            titleKey: 'palette.group.surfaces',
             fields: [
-                { key: 'bgList', label: 'Daftar chat' },
-                { key: 'bgWindow', label: 'Latar jendela utama' },
-                { key: 'bgSurface', label: 'Menu & kartu' },
-                { key: 'bgSurface2', label: 'Hover / elevasi' },
-                { key: 'bgInput', label: 'Kolom input' },
+                { key: 'bgList', labelKey: 'palette.field.bgList' },
+                { key: 'bgWindow', labelKey: 'palette.field.bgWindow' },
+                { key: 'bgSurface', labelKey: 'palette.field.bgSurface' },
+                { key: 'bgSurface2', labelKey: 'palette.field.bgSurface2' },
+                { key: 'bgInput', labelKey: 'palette.field.bgInput' },
             ],
         },
         {
-            title: 'Teks Utama & Sekunder',
+            titleKey: 'palette.group.text',
             fields: [
-                { key: 'text', label: 'Teks utama' },
-                { key: 'textDim', label: 'Teks sekunder' },
-                { key: 'textHint', label: 'Placeholder / hint' },
+                { key: 'text', labelKey: 'palette.field.text' },
+                { key: 'textDim', labelKey: 'palette.field.textDim' },
+                { key: 'textHint', labelKey: 'palette.field.textHint' },
             ],
         },
         {
-            title: 'Blok Kode & Sintaks',
+            titleKey: 'palette.group.code',
             fields: [
-                { key: 'inCodeBg', label: 'Tint & label kode (masuk)' },
-                { key: 'outCodeBg', label: 'Kotak kode (keluar)' },
-                { key: 'codeKeyword', label: 'Keyword' },
-                { key: 'codeString', label: 'String' },
-                { key: 'codeNumber', label: 'Number' },
-                { key: 'codeFunction', label: 'Function' },
-                { key: 'codeComment', label: 'Comment' },
-                { key: 'codeOperator', label: 'Operator' },
+                { key: 'inCodeBg', labelKey: 'palette.field.inCodeBg' },
+                { key: 'outCodeBg', labelKey: 'palette.field.outCodeBg' },
+                { key: 'codeKeyword', labelKey: 'palette.field.codeKeyword' },
+                { key: 'codeString', labelKey: 'palette.field.codeString' },
+                { key: 'codeNumber', labelKey: 'palette.field.codeNumber' },
+                { key: 'codeFunction', labelKey: 'palette.field.codeFunction' },
+                { key: 'codeComment', labelKey: 'palette.field.codeComment' },
+                { key: 'codeOperator', labelKey: 'palette.field.codeOperator' },
             ],
         },
     ];
@@ -104,41 +105,41 @@
     <div class="panel-head">
         <h2 id="palette-heading" class="panel-title">
             <SlidersHorizontal size={16} aria-hidden="true" />
-            Editor Palet
+            {t('palette.title')}
         </h2>
         <button type="button" class="btn btn-sm" onclick={onOpenInspector}>
             <Code2 size={13} aria-hidden="true" />
-            Inspeksi Kunci{overrideCount > 0 ? ` (${overrideCount})` : ''}
+            {t('palette.inspectKeys')}{overrideCount > 0 ? ` (${overrideCount})` : ''}
         </button>
     </div>
 
-    {#each GROUPS as group (group.title)}
+    {#each GROUPS as group (group.titleKey)}
         <details class="group-details" open={group.open}>
             <summary class="group-summary">
-                <span>{group.title}</span>
+                <span>{t(group.titleKey)}</span>
                 <span class="group-summary-meta">
-                    <span>{group.fields.length} warna</span>
+                    <span>{t('palette.colorCount', { count: group.fields.length })}</span>
                     <ChevronDown size={13} class="group-chevron" aria-hidden="true" />
                 </span>
             </summary>
             <div class="group-body">
                 {#each group.fields as field (field.key)}
                     <div class={['color-field', field.optional && palette[field.key] && 'has-reset']}>
-                        <label for={`color-${field.key}`}>{field.label}</label>
+                        <label for={`color-${field.key}`}>{t(field.labelKey)}</label>
                         {#if field.optional && palette[field.key]}
                             <button
                                 type="button"
                                 class="chrome-auto-btn"
-                                title="Kembalikan ke warna otomatis"
-                                aria-label={`Reset ${field.label} ke otomatis`}
+                                title={t('palette.autoTitle')}
+                                aria-label={t('palette.autoAria', { label: t(field.labelKey) })}
                                 onclick={() => onUpdatePalette({ [field.key]: undefined })}
                             >
-                                Auto
+                                {t('palette.auto')}
                             </button>
                         {/if}
                         <input
                             type="color"
-                            aria-label={`Pemilih warna ${field.label}`}
+                            aria-label={t('palette.pickerAria', { label: t(field.labelKey) })}
                             class="color-picker"
                             value={normalizeHex6(
                                 palette[field.key] ?? (field.fallbackKey ? palette[field.fallbackKey] : '#000000') ?? '#000000',
@@ -189,7 +190,7 @@
                 onchange={(e) =>
                     onUpdatePalette({ alignDesktopSurfaces: (e.currentTarget as HTMLInputElement).checked })}
             />
-            <span>Selaraskan rasio permukaan Desktop ke tema resmi</span>
+            <span>{t('palette.alignSurfaces')}</span>
         </label>
         <label class="toggle-row" for="opt-avatars">
             <input
@@ -199,7 +200,7 @@
                 onchange={(e) =>
                     onUpdatePalette({ harmonizeAvatars: (e.currentTarget as HTMLInputElement).checked })}
             />
-            <span>Harmonisasi warna avatar ke keluarga palet</span>
+            <span>{t('palette.harmonizeAvatars')}</span>
         </label>
     </div>
 </section>

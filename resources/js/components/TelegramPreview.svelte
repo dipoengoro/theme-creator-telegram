@@ -23,6 +23,7 @@
         normalizeHex6,
         rgbaToCss,
     } from '../engine/color';
+    import { t, type TranslationKey } from '../i18n/index.svelte';
     import type { PreviewMode, PreviewState } from '../engine/types';
 
     interface MockTokens {
@@ -234,12 +235,12 @@
         };
     }
 
-    const PREVIEW_STATES: Array<{ id: PreviewState; label: string }> = [
-        { id: 'all', label: 'Semua' },
-        { id: 'normal', label: 'Normal' },
-        { id: 'code', label: 'Blok Kode' },
-        { id: 'selected', label: 'Tersorot' },
-        { id: 'textselect', label: 'Teks Dipilih' },
+    const PREVIEW_STATES: Array<{ id: PreviewState; labelKey: TranslationKey }> = [
+        { id: 'all', labelKey: 'preview.state.all' },
+        { id: 'normal', labelKey: 'preview.state.normal' },
+        { id: 'code', labelKey: 'preview.state.code' },
+        { id: 'selected', labelKey: 'preview.state.selected' },
+        { id: 'textselect', labelKey: 'preview.state.textselect' },
     ];
 
     let {
@@ -284,7 +285,7 @@
                     : tokens.serviceBg}
                 style:color={tokens.serviceFg}
             >
-                {showSelected && previewState === 'selected' ? 'Pesan Layanan (Tersorot)' : 'Hari Ini'}
+                {showSelected && previewState === 'selected' ? t('preview.serviceSelected') : t('preview.today')}
             </div>
 
             {#if showNormal}
@@ -292,18 +293,16 @@
                     <div class="tg-bubble in" style:background-color={tokens.inBubble} style:color={tokens.inText}>
                         <div class="tg-reply" style:border-color={tokens.inReplyLine}>
                             <div style:color={tokens.inLink} style="font-weight:700;">Dipo</div>
-                            <div style:color={tokens.inDim}>Ikuti skema resmi Telegram ya</div>
+                            <div style:color={tokens.inDim}>{t('preview.replyText')}</div>
                         </div>
-                        Siap! Kunci ditarik langsung dari repo resmi. Cek
-                        <span style:color={tokens.inLink} style="text-decoration:underline;">theme.dipo.sh</span>.
+                        {t('preview.inMsgBefore')}<span style:color={tokens.inLink} style="text-decoration:underline;">theme.dipo.sh</span>.
                         <span class="tg-time" style:color={tokens.inDim}>10:40</span>
                     </div>
                 </div>
 
                 <div class="tg-bubble-wrap out">
                     <div class="tg-bubble out" style:background-color={tokens.outBubble} style:color={tokens.outText}>
-                        Bubble keluar solid tanpa gradasi &amp;
-                        <span style:color={tokens.outLink} style="text-decoration:underline;">tautan jelas</span>!
+                        {t('preview.outMsgBefore')}<span style:color={tokens.outLink} style="text-decoration:underline;">{t('preview.outMsgLink')}</span>!
                         <span
                             class="tg-time"
                             style:color={tokens.outDim}
@@ -321,10 +320,10 @@
             {#if showCode}
                 <div class="tg-bubble-wrap in">
                     <div class="tg-bubble in" style:background-color={tokens.inBubble} style:color={tokens.inText}>
-                        Blok kode (tint 10% + label bahasa):
+                        {t('preview.codeHeading')}
                         <div class="tg-code-box" style:background-color={tokens.inCodeBg}>
                             <div class="tg-code-lang" style:color={tokens.inCodeLabel}>go</div>
-                            <pre class="tg-code-pre"><span style:color={tokens.codeComment}>// validasi WCAG</span>
+                            <pre class="tg-code-pre"><span style:color={tokens.codeComment}>{t('preview.codeComment')}</span>
 <span style:color={tokens.codeKeyword}>func</span> <span style:color={tokens.codeFunction}>ok</span>(r <span style:color={tokens.codeOperator}>float64</span>) <span style:color={tokens.codeOperator}>bool</span> {'{'}
   <span style:color={tokens.codeKeyword}>return</span> r &gt;= <span style:color={tokens.codeNumber}>4.5</span> <span style:color={tokens.codeString}>/* ok */</span> {'}'}</pre>
                         </div>
@@ -336,7 +335,7 @@
             {#if showSelected}
                 <div class="tg-bubble-wrap out">
                     <div class="tg-bubble out" style:background-color={tokens.outBubble} style:color={tokens.outText}>
-                        Pesan <strong>disorot</strong> — overlay harus transparan agar teks tetap terbaca.
+                        {t('preview.selectedMsgBefore')}<strong>{t('preview.selectedMsgStrong')}</strong>{t('preview.selectedMsgAfter')}
                         <span class="tg-time" style:color={tokens.outDim}>10:42</span>
                         <div
                             class="tg-selected-overlay"
@@ -350,12 +349,12 @@
             {#if showTextSelect}
                 <div class="tg-bubble-wrap in">
                     <div class="tg-bubble in" style:background-color={tokens.inBubble} style:color={tokens.inText}>
-                        Teks dipilih:
+                        {t('preview.textSelectLabel')}
                         <span
                             style:background-color={tokens.inTextSelBg}
                             style="padding:1px 4px;border-radius:3px;"
                         >
-                            sinkronisasi otomatis ETag
+                            {t('preview.textSelectHighlight')}
                         </span>
                         <span class="tg-time" style:color={tokens.inDim}>10:42</span>
                     </div>
@@ -369,7 +368,7 @@
     <div class="tg-search-wrap">
         <div class="tg-search" style:background-color={tokens.searchBg} style:color={tokens.searchHint}>
             <Search size={12} aria-hidden="true" />
-            <span>Cari chat...</span>
+            <span>{t('preview.searchChats')}</span>
         </div>
     </div>
 
@@ -393,7 +392,7 @@
                     class="tg-chat-snippet"
                     style:color={tokens.isDesktop ? tokens.chatNameActive : tokens.chatSnippet}
                 >
-                    Kontras lolos 100%!
+                    {t('preview.chatSnippet1')}
                 </span>
                 <span class="tg-unread" style:background-color={tokens.unreadBg} style:color={tokens.unreadFg}>
                     3
@@ -416,7 +415,7 @@
                 <span class="tg-chat-time" style:color={tokens.chatDate}>09:15</span>
             </div>
             <div class="tg-chat-bottom">
-                <span class="tg-chat-snippet" style:color={tokens.chatSnippet}>Skema kunci terupdate</span>
+                <span class="tg-chat-snippet" style:color={tokens.chatSnippet}>{t('preview.chatSnippet2')}</span>
                 <span style:color={tokens.chatDate} style="display:inline-flex;">
                     <Pin size={11} aria-hidden="true" />
                 </span>
@@ -434,10 +433,10 @@
         <div class="tg-chat-info">
             <div class="tg-chat-top">
                 <span class="tg-chat-name" style:color={tokens.chatName}>Tim Kreatif</span>
-                <span class="tg-chat-time" style:color={tokens.chatDate}>Kemarin</span>
+                <span class="tg-chat-time" style:color={tokens.chatDate}>{t('preview.yesterday')}</span>
             </div>
             <div class="tg-chat-bottom">
-                <span class="tg-chat-snippet" style:color={tokens.chatSnippet}>Cek warna label kode</span>
+                <span class="tg-chat-snippet" style:color={tokens.chatSnippet}>{t('preview.chatSnippet3')}</span>
                 <span class="tg-unread" style:background-color={tokens.mutedBg} style="color:#FFFFFF;">12</span>
             </div>
         </div>
@@ -453,7 +452,7 @@
         <div class="tg-chat-info">
             <div class="tg-chat-top">
                 <span class="tg-chat-name" style:color={tokens.chatName}>Dipo Ops</span>
-                <span class="tg-chat-time" style:color={tokens.chatDate}>Sel</span>
+                <span class="tg-chat-time" style:color={tokens.chatDate}>{t('preview.dayTue')}</span>
             </div>
             <div class="tg-chat-bottom">
                 <span class="tg-chat-snippet" style:color={tokens.chatSnippet}>Laravel Go + Svelte 5</span>
@@ -464,10 +463,10 @@
 
 <section class="panel preview-panel" aria-labelledby="preview-heading">
     <div class="preview-toolbar">
-        <h2 id="preview-heading" class="panel-title">Pratinjau Langsung</h2>
+        <h2 id="preview-heading" class="panel-title">{t('preview.title')}</h2>
 
         <div style="display:flex;flex-wrap:wrap;gap:7px;align-items:center;">
-            <div class="segmented" role="tablist" aria-label="Platform pratinjau">
+            <div class="segmented" role="tablist" aria-label={t('preview.platformAria')}>
                 <button
                     type="button"
                     role="tab"
@@ -495,11 +494,11 @@
                     class="segmented-btn"
                     onclick={() => onPreviewModeChange('compare')}
                 >
-                    Bandingkan
+                    {t('preview.compare')}
                 </button>
             </div>
 
-            <div class="segmented" role="group" aria-label="Keadaan ekstrem pratinjau">
+            <div class="segmented" role="group" aria-label={t('preview.statesAria')}>
                 {#each PREVIEW_STATES as st (st.id)}
                     <button
                         type="button"
@@ -507,7 +506,7 @@
                         aria-pressed={previewState === st.id}
                         onclick={() => onPreviewStateChange(st.id)}
                     >
-                        {st.label}
+                        {t(st.labelKey)}
                     </button>
                 {/each}
             </div>
@@ -544,8 +543,8 @@
                                         style="border:none;background:transparent;padding:2px;cursor:pointer;display:inline-flex;"
                                         style:color={aTokens.topBarTitle}
                                         onclick={() => (androidScreen = 'list')}
-                                        aria-label="Lihat daftar chat Android"
-                                        title="Buka Daftar Chat"
+                                        aria-label={t('preview.viewChatListAria')}
+                                        title={t('preview.openChatListTitle')}
                                     >
                                         <ArrowLeft size={16} />
                                     </button>
@@ -558,7 +557,7 @@
                                         {androidScreen === 'chat' ? 'Design Studio' : 'Telegram'}
                                     </div>
                                     <div class="tg-topbar-sub" style:color={aTokens.topBarSub}>
-                                        {androidScreen === 'chat' ? 'online · 4 anggota' : '#AARRGGBB · .attheme'}
+                                        {androidScreen === 'chat' ? t('preview.membersOnline') : '#AARRGGBB · .attheme'}
                                     </div>
                                 </div>
                             </div>
@@ -568,7 +567,7 @@
                                 style="min-height:24px;padding:2px 7px;font-size:0.65rem;"
                                 onclick={() => (androidScreen = androidScreen === 'chat' ? 'list' : 'chat')}
                             >
-                                {androidScreen === 'chat' ? 'Daftar Chat' : 'Obrolan'}
+                                {androidScreen === 'chat' ? t('preview.chatListBtn') : t('preview.chatViewBtn')}
                             </button>
                         </div>
 
@@ -577,17 +576,17 @@
                                 class="tg-folder-tabs"
                                 style:background-color={aTokens.folderBarBg}
                                 style:border-bottom-color={aTokens.divider}
-                                aria-label="Pratinjau tab folder Android"
+                                aria-label={t('preview.folderTabsAria')}
                             >
                                 <span
                                     class="tg-folder-tab active"
                                     style:color={aTokens.tabActive}
                                     style:border-bottom-color={aTokens.tabLine}
                                 >
-                                    Semua
+                                    {t('preview.folderAll')}
                                 </span>
-                                <span class="tg-folder-tab" style:color={aTokens.tabInactive}>Pribadi</span>
-                                <span class="tg-folder-tab" style:color={aTokens.tabInactive}>Kerja</span>
+                                <span class="tg-folder-tab" style:color={aTokens.tabInactive}>{t('preview.folderPersonal')}</span>
+                                <span class="tg-folder-tab" style:color={aTokens.tabInactive}>{t('preview.folderWork')}</span>
                             </div>
                             <div style="flex:1;min-height:0;overflow-y:auto;scrollbar-width:thin;" style:background-color={aTokens.dialogsBg}>
                                 {@render chatListRows(aTokens, true)}
@@ -599,7 +598,7 @@
                                 style:background-color={aTokens.fabBg}
                                 style:color={aTokens.fabIcon}
                                 onclick={() => (androidScreen = 'chat')}
-                                aria-label="Buka obrolan"
+                                aria-label={t('preview.openChatAria')}
                             >
                                 <Pencil size={18} aria-hidden="true" />
                             </button>
@@ -613,7 +612,7 @@
                                 <span style:color={aTokens.composeIcon} style="display:inline-flex;">
                                     <Smile size={15} aria-hidden="true" />
                                 </span>
-                                <div class="tg-compose-input" style:color={aTokens.composeHint}>Pesan</div>
+                                <div class="tg-compose-input" style:color={aTokens.composeHint}>{t('preview.androidPlaceholder')}</div>
                                 <span style:color={aTokens.composeIcon} style="display:inline-flex;">
                                     <Paperclip size={15} aria-hidden="true" />
                                 </span>
@@ -688,7 +687,7 @@
                         >
                             <div>
                                 <div class="tg-topbar-title" style:color={dTokens.topBarTitle}>Design Studio</div>
-                                <div class="tg-topbar-sub" style:color={dTokens.topBarSub}>online · 4 anggota</div>
+                                <div class="tg-topbar-sub" style:color={dTokens.topBarSub}>{t('preview.membersOnline')}</div>
                             </div>
                             <div style="font-size:0.68rem;" style:color={dTokens.topBarSub}>
                                 .tdesktop-theme
@@ -705,7 +704,7 @@
                             <span style:color={dTokens.composeIcon} style="display:inline-flex;">
                                 <Smile size={15} aria-hidden="true" />
                             </span>
-                            <div class="tg-compose-input" style:color={dTokens.composeHint}>Tulis pesan...</div>
+                            <div class="tg-compose-input" style:color={dTokens.composeHint}>{t('preview.desktopPlaceholder')}</div>
                             <span style:color={dTokens.composeIcon} style="display:inline-flex;">
                                 <Paperclip size={15} aria-hidden="true" />
                             </span>
@@ -720,6 +719,6 @@
     </div>
 
     <p class="preview-footnote">
-        Pratinjau dari kunci resmi terbaru — untuk render 100% akurat di Telegram, gunakan <strong>Kirim Telegram</strong>.
+        {t('preview.footnoteBefore')}<strong>{t('header.sendTelegram')}</strong>{t('preview.footnoteAfter')}
     </p>
 </section>

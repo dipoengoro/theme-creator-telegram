@@ -13,6 +13,7 @@
     } from 'lucide-svelte';
     import { argbToCss, rgbaToCss } from '../engine/color';
     import { buildKeyFamilyGroups } from '../engine/keyFamilies';
+    import { t } from '../i18n/index.svelte';
     import type { AndroidAuditReport, DesktopAuditReport, Platform, SchemaMeta } from '../engine/types';
 
     let {
@@ -73,7 +74,7 @@
     <div class={['audit-summary', !expanded && 'collapsed']}>
         <h2 id="audit-heading" class="panel-title">
             <ShieldCheck size={16} aria-hidden="true" />
-            Kualitas &amp; Audit
+            {t('audit.title')}
         </h2>
 
         <div class="score-pills">
@@ -96,7 +97,7 @@
             {#if totalFailed > 0}
                 <button type="button" class="btn btn-sm btn-primary" onclick={onAutoFixContrast}>
                     <Wand2 size={12} aria-hidden="true" />
-                    Perbaiki Kontras
+                    {t('audit.fixContrast')}
                 </button>
             {/if}
             <button
@@ -105,7 +106,7 @@
                 aria-expanded={expanded}
                 onclick={() => (expanded = !expanded)}
             >
-                {expanded ? 'Sembunyikan' : 'Detail'}
+                {expanded ? t('audit.hide') : t('audit.details')}
                 {#if expanded}
                     <ChevronUp size={13} aria-hidden="true" />
                 {:else}
@@ -119,15 +120,15 @@
         <div class="audit-schema-row">
             <div class="schema-info">
                 <span>
-                    Skema resmi: <strong>DrKLO/Telegram</strong> (<span class="tabular">{schemaMeta.androidCount}</span>)
+                    {t('audit.officialSchema')} <strong>DrKLO/Telegram</strong> (<span class="tabular">{schemaMeta.androidCount}</span>)
                     &amp; <strong>tdesktop</strong> (<span class="tabular">{schemaMeta.desktopCount}</span>)
                 </span>
                 <span class="pill pill-ok">
                     {schemaMeta.source === 'upstream'
-                        ? 'Upstream live'
+                        ? t('audit.sourceUpstream')
                         : schemaMeta.source === 'cache'
-                            ? 'Cache disk'
-                            : 'Snapshot terbaru'}
+                            ? t('audit.sourceCache')
+                            : t('audit.sourceSnapshot')}
                 </span>
                 {#if totalAdded > 0 || totalRemoved > 0}
                     <span class="pill pill-warn tabular">+{totalAdded} / -{totalRemoved}</span>
@@ -141,13 +142,13 @@
                     onclick={() => onVerifyServer(platform)}
                 >
                     <Server size={12} aria-hidden="true" />
-                    {verifyingServer ? 'Memeriksa...' : 'Audit Go API'}
+                    {verifyingServer ? t('audit.checking') : t('audit.checkGoApi')}
                 </button>
                 <button type="button" class="btn btn-sm" disabled={syncingSchema} onclick={onSyncSchema}>
                     <span class={syncingSchema ? 'spin' : ''} style="display:inline-flex;">
                         <RefreshCw size={12} aria-hidden="true" />
                     </span>
-                    {syncingSchema ? 'Menyinkronkan...' : 'Sinkronkan Skema'}
+                    {syncingSchema ? t('audit.syncing') : t('audit.syncSchema')}
                 </button>
             </div>
         </div>
@@ -157,7 +158,7 @@
         {/if}
 
         <div class="preview-toolbar" style="margin-bottom:10px;">
-        <div class="segmented" role="group" aria-label="Pilih platform laporan">
+        <div class="segmented" role="group" aria-label={t('audit.platformAria')}>
             <button
                 type="button"
                 class="segmented-btn tabular"
@@ -179,7 +180,7 @@
             </button>
         </div>
 
-        <div class="segmented" role="tablist" aria-label="Bagian laporan">
+        <div class="segmented" role="tablist" aria-label={t('audit.tabsAria')}>
             <button
                 type="button"
                 role="tab"
@@ -187,7 +188,7 @@
                 class="segmented-btn"
                 onclick={() => (tab = 'contrast')}
             >
-                Kontras WCAG
+                {t('audit.tabContrast')}
             </button>
             <button
                 type="button"
@@ -196,7 +197,7 @@
                 class="segmented-btn"
                 onclick={() => (tab = 'pitfalls')}
             >
-                Cek Aturan
+                {t('audit.tabPitfalls')}
             </button>
             {#if platform === 'desktop'}
                 <button
@@ -206,7 +207,7 @@
                     class="segmented-btn"
                     onclick={() => (tab = 'surfaces')}
                 >
-                    Rasio Permukaan
+                    {t('audit.tabSurfaces')}
                 </button>
             {/if}
             <button
@@ -217,7 +218,7 @@
                 onclick={() => (tab = 'families')}
             >
                 <Layers size={12} aria-hidden="true" />
-                Kunci Baru / Prefix
+                {t('audit.tabFamilies')}
             </button>
         </div>
     </div>
@@ -227,11 +228,11 @@
             <table class="audit-table">
                 <thead>
                     <tr>
-                        <th scope="col">Pasangan</th>
-                        <th scope="col">Contoh</th>
-                        <th scope="col">Kunci (fg / bg)</th>
-                        <th scope="col">Rasio</th>
-                        <th scope="col">Status</th>
+                        <th scope="col">{t('audit.colPair')}</th>
+                        <th scope="col">{t('audit.colSample')}</th>
+                        <th scope="col">{t('audit.colKeys')}</th>
+                        <th scope="col">{t('audit.colRatio')}</th>
+                        <th scope="col">{t('audit.colStatus')}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -257,10 +258,10 @@
                                 <span class={['pill', row.pass ? 'pill-ok' : 'pill-fail']}>
                                     {#if row.pass}
                                         <CheckCircle2 size={11} aria-hidden="true" />
-                                        Lolos
+                                        {t('audit.pass')}
                                     {:else}
                                         <XCircle size={11} aria-hidden="true" />
-                                        Kurang
+                                        {t('audit.fail')}
                                     {/if}
                                 </span>
                             </td>
@@ -294,7 +295,7 @@
                         <strong>
                             {pf.label}
                             <span style="font-weight:500;font-size:0.7rem;">
-                                ({pf.status === 'ok' ? 'Aman' : pf.status === 'warn' ? 'Peringatan' : 'Gagal'})
+                                ({pf.status === 'ok' ? t('audit.statusOk') : pf.status === 'warn' ? t('audit.statusWarn') : t('audit.statusFail')})
                             </span>
                         </strong>
                         <span>{pf.detail}</span>
@@ -309,11 +310,11 @@
             <table class="audit-table">
                 <thead>
                     <tr>
-                        <th scope="col">Permukaan</th>
-                        <th scope="col">Kunci</th>
-                        <th scope="col">Rasio Tema</th>
-                        <th scope="col">Rasio Resmi</th>
-                        <th scope="col">Catatan</th>
+                        <th scope="col">{t('audit.colSurface')}</th>
+                        <th scope="col">{t('audit.colKey')}</th>
+                        <th scope="col">{t('audit.colThemeRatio')}</th>
+                        <th scope="col">{t('audit.colOfficialRatio')}</th>
+                        <th scope="col">{t('audit.colNotes')}</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -333,22 +334,22 @@
                                 {#if sr.status === 'aligned'}
                                     <span class="pill pill-ok">
                                         <CheckCircle2 size={11} aria-hidden="true" />
-                                        Selaras
+                                        {t('audit.aligned')}
                                     </span>
                                 {:else if sr.status === 'accent'}
-                                    <span class="pill pill-ok">Aksen</span>
+                                    <span class="pill pill-ok">{t('audit.accent')}</span>
                                 {:else if sr.status === 'wider'}
                                     <span class="pill pill-warn">
                                         <AlertTriangle size={11} aria-hidden="true" />
-                                        Lebih besar
+                                        {t('audit.wider')}
                                     </span>
                                 {:else if sr.status === 'tighter'}
                                     <span class="pill pill-warn">
                                         <AlertTriangle size={11} aria-hidden="true" />
-                                        Lebih kecil
+                                        {t('audit.tighter')}
                                     </span>
                                 {:else}
-                                    <span class="pill pill-fail">Tidak ada</span>
+                                    <span class="pill pill-fail">{t('audit.missing')}</span>
                                 {/if}
                             </td>
                         </tr>
@@ -361,10 +362,9 @@
     {#if tab === 'families'}
         <p class="panel-desc">
             {#if (platform === 'android' ? schemaMeta.androidAdded.length : schemaMeta.desktopAdded.length) > 0}
-                Menampilkan pengelompokan otomatis untuk kunci <strong>baru</strong> dari upstream resmi Telegram.
+                {t('audit.familiesNew')}
             {:else}
-                Tidak ada diff kunci baru sejak snapshot terakhir — menampilkan auto-preview keluarga kunci
-                modern (mis. <code>chat_compact_*</code>, <code>wallet_*</code>, <code>sideBar*</code>, <code>botKb*</code>).
+                {t('audit.familiesFallback')}
             {/if}
         </p>
         <div class="family-grid">
@@ -379,7 +379,7 @@
                             <div style="font-family:ui-monospace,monospace;font-weight:700;font-size:0.78rem;">
                                 {group.prefix}
                             </div>
-                            <div style="font-size:0.68rem;opacity:0.85;">{group.count} kunci</div>
+                            <div style="font-size:0.68rem;opacity:0.85;">{t('audit.keysCount', { count: group.count })}</div>
                         </div>
                         <span
                             class="pill tabular"

@@ -1,5 +1,6 @@
 <script lang="ts">
     import { ImagePlus, Palette, RotateCcw } from 'lucide-svelte';
+    import { t } from '../i18n/index.svelte';
     import type { ThemePalette } from '../engine/types';
 
     let {
@@ -34,12 +35,12 @@
     <div class="panel-head">
         <h2 id="wallpaper-heading" class="panel-title">
             <ImagePlus size={16} aria-hidden="true" />
-            Wallpaper Latar Chat
+            {t('wallpaper.title')}
         </h2>
         {#if hasCustomWallpaper}
             <button type="button" class="btn btn-sm" onclick={onResetWallpaper}>
                 <RotateCcw size={12} aria-hidden="true" />
-                Bawaan
+                {t('wallpaper.reset')}
             </button>
         {/if}
     </div>
@@ -62,7 +63,7 @@
         class={['dropzone', dragover && 'dragover']}
         role="button"
         tabindex="0"
-        aria-label="Unggah gambar wallpaper (JPG, PNG, WebP)"
+        aria-label={t('wallpaper.dropAria')}
         onclick={() => inputEl?.click()}
         onkeydown={(e) => {
             if (e.key === 'Enter' || e.key === ' ') {
@@ -83,16 +84,16 @@
         }}
     >
         {#if wallpaperUrl}
-            <img src={wallpaperUrl} alt="Pratinjau wallpaper tema" class="wp-thumb" />
+            <img src={wallpaperUrl} alt={t('wallpaper.thumbAlt')} class="wp-thumb" />
         {/if}
         <div class="wp-meta">
             <strong>{wallpaperLabel}</strong>
-            <span>Klik atau tarik gambar ke sini · {wallpaperSizeKb.toFixed(0)} KB JPEG</span>
+            <span>{t('wallpaper.dropHint', { kb: wallpaperSizeKb.toFixed(0) })}</span>
         </div>
     </div>
 
     <div class="slider-row">
-        <label for="wp-brightness">Kecerahan wallpaper</label>
+        <label for="wp-brightness">{t('wallpaper.brightness')}</label>
         <span class="tabular">{Math.round(palette.wallpaperBrightness * 100)}%</span>
         <input
             id="wp-brightness"
@@ -112,7 +113,7 @@
     </div>
 
     <div class="slider-row">
-        <label for="wp-wash-alpha">Cucian warna (wash blend)</label>
+        <label for="wp-wash-alpha">{t('wallpaper.washBlend')}</label>
         <span class="tabular">{Math.round(palette.wallpaperWashAlpha * 100)}%</span>
         <input
             id="wp-wash-alpha"
@@ -133,7 +134,7 @@
 
     {#if palette.wallpaperWashAlpha > 0}
         <div class="color-field" style="margin-top:8px;">
-            <label for="wp-wash-color">Warna cucian</label>
+            <label for="wp-wash-color">{t('wallpaper.washColor')}</label>
             <input
                 id="wp-wash-color"
                 type="color"
@@ -146,7 +147,7 @@
             />
             <input
                 type="text"
-                aria-label="Kode hex warna cucian"
+                aria-label={t('wallpaper.washHexAria')}
                 class="color-hex"
                 value={palette.wallpaperWashColor}
                 oninput={(e) => {
@@ -164,7 +165,7 @@
             onclick={onGoToThemeTab}
         >
             <Palette size={13} aria-hidden="true" />
-            Pilih warna dari wallpaper ini →
+            {t('wallpaper.pickFromThis')}
         </button>
     {/if}
 </section>

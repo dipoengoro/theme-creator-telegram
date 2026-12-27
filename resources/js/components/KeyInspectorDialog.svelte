@@ -1,6 +1,7 @@
 <script lang="ts">
     import { RotateCcw, Search, X } from 'lucide-svelte';
     import { argbToCss, rgbaToCss } from '../engine/color';
+    import { t } from '../i18n/index.svelte';
     import type { Platform } from '../engine/types';
 
     let {
@@ -80,18 +81,16 @@
 >
     <div class="dialog-head">
         <div>
-            <h1 id="inspector-title">Inspeksi &amp; Override Kunci Tema</h1>
+            <h1 id="inspector-title">{t('inspector.title')}</h1>
             <div style="font-size:0.74rem;color:var(--text-muted);">
-                {platform === 'android'
-                    ? 'Format alpha Android: #AARRGGBB (atau "0" untuk mematikan gradasi)'
-                    : 'Format alpha Desktop: #RRGGBBAA'}
+                {platform === 'android' ? t('inspector.subtitleAndroid') : t('inspector.subtitleDesktop')}
             </div>
         </div>
         <button
             type="button"
             class="btn btn-icon"
             onclick={() => dialogEl?.close()}
-            aria-label="Tutup dialog inspeksi kunci"
+            aria-label={t('inspector.closeAria')}
             autofocus
         >
             <X size={16} />
@@ -100,7 +99,7 @@
 
     <div class="dialog-body">
         <div class="dialog-toolbar">
-            <div class="segmented" role="group" aria-label="Pilih platform kunci">
+            <div class="segmented" role="group" aria-label={t('inspector.platformAria')}>
                 <button
                     type="button"
                     class="segmented-btn"
@@ -127,20 +126,20 @@
                     >
                         <Search size={13} />
                     </span>
-                    <label for="key-search-input" class="visually-hidden">Cari nama atau warna kunci</label>
+                    <label for="key-search-input" class="visually-hidden">{t('inspector.searchLabel')}</label>
                     <input
                         id="key-search-input"
                         type="search"
                         class="input-text"
                         style="padding-left:28px;width:220px;"
                         bind:value={query}
-                        placeholder="Cari kunci atau hex..."
+                        placeholder={t('inspector.searchPlaceholder')}
                     />
                 </div>
 
                 <label class="toggle-row" for="filter-override">
                     <input id="filter-override" type="checkbox" bind:checked={onlyOverridden} />
-                    <span>Hanya override ({overrideCount})</span>
+                    <span>{t('inspector.onlyOverrides', { count: overrideCount })}</span>
                 </label>
 
                 {#if overrideCount > 0}
@@ -150,14 +149,14 @@
                         onclick={() => onClearAllOverrides(platform)}
                     >
                         <RotateCcw size={12} aria-hidden="true" />
-                        Reset Semua
+                        {t('inspector.resetAll')}
                     </button>
                 {/if}
             </div>
         </div>
 
         <p class="panel-desc">
-            Menampilkan {filteredKeys.length} dari {totalCount} kunci (dibatasi 200 hasil teratas agar tetap cepat).
+            {t('inspector.showingCount', { shown: filteredKeys.length, total: totalCount })}
         </p>
 
         <div class="key-list">
@@ -177,7 +176,7 @@
                     ></span>
                     <input
                         type="text"
-                        aria-label={`Nilai kunci ${key}`}
+                        aria-label={t('inspector.valueAria', { key })}
                         class="color-hex"
                         style="width:100%;"
                         value={value}
@@ -188,7 +187,7 @@
                             type="button"
                             class="btn btn-sm"
                             onclick={() => onClearOverride(platform, key)}
-                            aria-label={`Reset override ${key}`}
+                            aria-label={t('inspector.resetKeyAria', { key })}
                         >
                             <RotateCcw size={12} />
                         </button>
